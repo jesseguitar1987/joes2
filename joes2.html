@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Joe's Hotdogs Order System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+        }
+
+        #cart {
+            border: 1px solid black;
+            min-height: 50px;
+            width: 320px;
+            padding: 10px;
+            margin-top: 10px;
+            margin-bottom: 15px;
+        }
+
+        button, select {
+            margin-top: 10px;
+            padding: 6px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Joe's Hotdogs</h1>
+
+    <h2>Menu</h2>
+    <div id="menu"></div>
+
+    <p>
+        <select id="menuSelect"></select>
+    </p>
+
+    <p>
+        <button id="addButton">Add to Cart</button>
+    </p>
+
+    <h2>Shopping Cart</h2>
+    <div id="cart">Cart is empty.</div>
+
+    <p>
+        <button id="checkoutButton">Checkout</button>
+    </p>
+
+    <script>
+        // Using one object for prices
+        var menuItems = {
+            hotdogs: 4.00,
+            fries: 3.50,
+            soda: 1.50,
+            sauerkraut: 1.00
+        };
+
+        // Quantities
+        var quantities = {
+            hotdogs: 0,
+            fries: 0,
+            soda: 0,
+            sauerkraut: 0
+        };
+
+        // Show menu
+        var menuHtml = "<ul>";
+        for (var item in menuItems) {
+            menuHtml += "<li>" + item + " - $" + menuItems[item].toFixed(2) + "</li>";
+        }
+        menuHtml += "</ul>";
+        document.getElementById("menu").innerHTML = menuHtml;
+
+        // Build select from object
+        var selectHtml = "";
+        for (var item in menuItems) {
+            selectHtml += "<option value='" + item + "'>" + item + "</option>";
+        }
+        document.getElementById("menuSelect").innerHTML = selectHtml;
+
+        function showCart() {
+            var cartHtml = "";
+            var foundItem = false;
+
+            for (var item in quantities) {
+                if (quantities[item] > 0) {
+                    cartHtml += item + " x " + quantities[item] + "<br />";
+                    foundItem = true;
+                }
+            }
+
+            if (foundItem === false) {
+                cartHtml = "Cart is empty.";
+            }
+
+            document.getElementById("cart").innerHTML = cartHtml;
+        }
+
+        document.getElementById("addButton").onclick = function () {
+            var selectedItem = document.getElementById("menuSelect").value;
+            quantities[selectedItem] = quantities[selectedItem] + 1;
+            showCart();
+        };
+
+        document.getElementById("checkoutButton").onclick = function () {
+            var message = "Your order:\n";
+            var total = 0;
+            var hasItems = false;
+
+            for (var item in quantities) {
+                if (quantities[item] > 0) {
+                    var itemTotal = quantities[item] * menuItems[item];
+                    message += item + " x " + quantities[item] + " = $" + itemTotal.toFixed(2) + "\n";
+                    total += itemTotal;
+                    hasItems = true;
+                }
+            }
+
+            if (hasItems === false) {
+                alert("Cart is empty.");
+                return;
+            }
+
+            message += "\nTotal order cost = $" + total.toFixed(2);
+            alert(message);
+
+            for (var item in quantities) {
+                quantities[item] = 0;
+            }
+
+            showCart();
+        };
+
+        showCart();
+    </script>
+</body>
+</html>
